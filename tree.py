@@ -37,10 +37,10 @@ def gini(y):
         float: 1 - sum_k p_k ** 2, where p_k is the share of class k in y. It is 0.0 when all
         labels are equal.
     """
-    # YOUR CODE HERE
     p_k_s = []
     for label in set(y):
       p_k_s += [(np.sum(y == label) / len(y)) ** 2]
+
     return 1 - sum(p_k_s)
 
 
@@ -54,10 +54,10 @@ def entropy(y):
         float: -sum_k p_k * log2(p_k) over the classes present in y. It is 0.0 when all labels are
         equal. A class that is absent from y adds nothing, so log2(0) must never enter the sum.
     """
-    # YOUR CODE HERE
     p_k_lst = []
     for label in set(y):
       p_k_lst += [(np.sum(y == label) / len(y))]
+
     return sum(-1 * p_k * np.log2(p_k) for p_k in p_k_lst)
 
 
@@ -71,7 +71,6 @@ def variance(y):
         float: the mean of (y_i - mean(y)) ** 2. Divide by n, as np.var does with its default
         ddof=0. This is the mean squared error of the best constant prediction, the mean.
     """
-    # YOUR CODE HERE
     errs = []
     mean_y = np.mean(y)
     for y_i in y:
@@ -90,7 +89,6 @@ def mad_median(y):
         middle values, as in np.median. This is the mean absolute error of the best constant
         prediction, the median.
     """
-    # YOUR CODE HERE
     errs = []
     med_y = np.median(y)
     for y_i in y:
@@ -119,7 +117,6 @@ def split(X, y, feature, threshold):
         rows in their original order. X_left has shape (n_left, d) and y_left has shape (n_left,),
         the right part likewise, and n_left + n_right = n. A part may be empty.
     """
-    # YOUR CODE HERE
     return (X[X[:, feature] <= threshold], y[X[:, feature] <= threshold],
     X[X[:, feature] > threshold], y[X[:, feature] > threshold])
 
@@ -137,7 +134,6 @@ def information_gain(y, y_left, y_right, criterion):
     Returns:
         float: criterion(y) - (n_left * criterion(y_left) + n_right * criterion(y_right)) / n.
     """
-    # YOUR CODE HERE
     n_left = len(y_left)
     n_right = len(y_right)
     n = len(y)
@@ -176,14 +172,16 @@ def best_split(X, y, criterion, feature_indices=None):
     the i-th position in the sorted order are the first i rows, so the two parts are the slices
     y_sorted[:i] and y_sorted[i:].
     """
-    # YOUR CODE HERE
     lst = []
     if feature_indices is None:
       feature_indices = range(X.shape[1])
     for feature_ind in feature_indices:
       sorted_vals = np.unique(X[:, feature_ind]).tolist()
+      sorted_vals.sort()
       for i in range(len(sorted_vals) - 1):
-        threshold = (sorted_vals[i] + sorted_vals[i + 1]) / 2
+        v_1 = sorted_vals[i]
+        v_2 = sorted_vals[i + 1]
+        threshold = (v_1 + v_2) / 2
         X_left, y_left, X_right, y_right = split(X, y, feature_ind, threshold)
         inf_gain = information_gain(y, y_left, y_right, criterion)
         lst += [[feature_ind, threshold, inf_gain]]
@@ -312,7 +310,6 @@ class DecisionTree(BaseEstimator):
         rows with split, grow the left part (the rows that answer yes) and then the right part
         at depth + 1, and store the question and both children in the node.
         """
-        # YOUR CODE HERE
         value = self._leaf_value(y)
         n = len(y)
 
@@ -483,7 +480,6 @@ class TreeClassifier(ClassifierMixin, DecisionTree):
             np.ndarray of shape (self.n_classes_,) of floats that sum to 1. Entry k is the share
             of class k in y, and 0.0 for a class that is absent from y.
         """
-        # YOUR CODE HERE
         shares = []
         for k in range(self.n_classes_):
             shares += [np.sum(y == k) / len(y)]
@@ -564,7 +560,6 @@ class TreeRegressor(RegressorMixin, DecisionTree):
             is "mad_median". These constants give the smallest squared error and the smallest
             absolute error on the rows of the node.
         """
-        # YOUR CODE HERE
         if self.criterion == "variance":
             return float(np.mean(y))
         return float(np.median(y))
